@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>건강 칼럼 관리자 | 유본한의원 아산본점</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%23744338' stroke-width='2'%3E%3Ccircle cx='18' cy='18' r='15'/%3E%3Cpath d='M11.5 13H24.5M14 18H22M11.5 23H24.5M18 10.5V25.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <style>
+    :root {
+      --stone: #EFECEA;
+      --ivory: #F7F5F2;
+      --white: #FFFFFF;
+      --umber: #744338;
+      --umber-deep: #5B332A;
+      --ink: #212121;
+      --ink-sub: #4D4945;
+      --ink-muted: #706B65;
+      --line: rgba(33, 33, 33, 0.13);
+      --line-strong: rgba(33, 33, 33, 0.24);
+      --ok: #1E6B47;
+      --danger: #9E2A2B;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    body {
+      font-family: 'Pretendard Variable', 'Pretendard', -apple-system, sans-serif;
+      background: var(--stone);
+      color: var(--ink);
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    input, textarea, select { font-family: inherit; font-size: 0.9375rem; color: var(--ink); }
+
+    /* Login Gate */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .login-card {
+      width: min(420px, 100%);
+      background: var(--white);
+      border-top: 2px solid var(--umber);
+      padding: 40px 36px;
+    }
+    .login-card h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 8px; }
+    .login-card p { font-size: 0.875rem; color: var(--ink-muted); margin-bottom: 24px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--ink-sub); margin-bottom: 6px; }
+    .input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--white);
+    }
+    .input:focus { outline: 1.5px solid var(--umber); border-color: var(--umber); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
+    }
+    .btn-primary { background: var(--umber); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--umber-deep); }
+    .btn-outline { background: var(--white); color: var(--ink); border: 1px solid var(--line-strong); }
+    .btn-outline:hover { border-color: var(--umber); color: var(--umber); }
+    .btn-danger { background: var(--white); color: var(--danger); border: 1px solid rgba(158, 42, 43, 0.35); }
+    .login-err { color: var(--danger); font-size: 0.8125rem; margin-top: 10px; display: none; }
+    .login-hint { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.8125rem; color: var(--ink-muted); }
+
+    /* Workspace App */
+    .app[hidden] { display: none; }
+    .topbar {
+      height: 62px;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .topbar-title { font-weight: 700; color: var(--umber); }
+    .mode-text { font-size: 0.8125rem; color: var(--ink-muted); }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: calc(100vh - 62px);
+    }
+    .sidebar {
+      background: var(--ivory);
+      border-right: 1px solid var(--line);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .post-list { display: flex; flex-direction: column; gap: 8px; }
+    .post-item {
+      text-align: left;
+      padding: 14px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      transition: border-color 150ms var(--ease);
+    }
+    .post-item.active { border-color: var(--umber); border-left: 3px solid var(--umber); }
+    .post-item-title { font-weight: 600; font-size: 0.875rem; margin-bottom: 5px; line-height: 1.4; }
+    .post-item-meta { font-size: 0.78rem; color: var(--ink-muted); display: flex; justify-content: space-between; }
+
+    .editor-pane {
+      padding: 28px 36px 64px;
+      max-width: 960px;
+    }
+    .status-toast {
+      padding: 12px 16px;
+      background: #EEF6F1;
+      color: var(--ok);
+      border-left: 3px solid var(--ok);
+      font-size: 0.875rem;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    .thumb-picker {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .thumb-opt {
+      border: 2px solid transparent;
+      border-radius: 4px;
+      overflow: hidden;
+      padding: 0;
+      aspect-ratio: 4 / 3;
+    }
+    .thumb-opt.selected { border-color: var(--umber); }
+    .thumb-opt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .editor-tools {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-chip {
+      padding: 6px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--white);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+    .tool-chip:hover { border-color: var(--umber); color: var(--umber); }
+
+    textarea.input { resize: vertical; line-height: 1.7; }
+
+    .faq-builder {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .faq-row {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 14px;
+      display: grid;
+      gap: 8px;
+    }
+    .faq-row-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.8125rem; font-weight: 600; color: var(--ink-muted); }
+
+    .editor-footer {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line-strong);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--line); }
+      .editor-pane { padding: 20px 16px 48px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .thumb-picker { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Password Lock Screen -->
+  <section class="login-wrap" id="loginView">
+    <form class="login-card" id="loginForm">
+      <h1>유본한의원 칼럼 관리자</h1>
+      <p>유형욱 대표원장 건강 칼럼 작성·수정·발행 전용 스튜디오입니다.</p>
+      <div class="field">
+        <label for="adminPass">관리자 비밀번호</label>
+        <input type="password" id="adminPass" class="input" placeholder="비밀번호 입력" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">관리자 로그인</button>
+      <div class="login-err" id="loginErr">비밀번호가 일치하지 않습니다.</div>
+      <div class="login-hint">
+        유본한의원 아산본점 원장님·담당자 전용 스튜디오입니다.<br>
+        비밀번호 변경이 필요하시면 관리 담당자에게 문의해 주세요.
+      </div>
+    </form>
+  </section>
+
+  <!-- Admin Publishing Workspace -->
+  <div class="app" id="appView" hidden>
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-title">유본한의원 건강 칼럼 스튜디오</span>
+        <span class="mode-text" id="storageMode">연결 확인 중...</span>
+      </div>
+      <div class="topbar-actions">
+        <a href="columns.html" target="_blank" rel="noopener" class="btn btn-outline">칼럼 목록 보기</a>
+        <a href="index.html" target="_blank" rel="noopener" class="btn btn-outline">메인 홈 보기</a>
+        <button type="button" class="btn btn-outline" id="exportJsonBtn">JSON 백업</button>
+        <button type="button" class="btn btn-outline" id="logoutBtn">로그아웃</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <button type="button" class="btn btn-primary" id="newPostBtn" style="width:100%;">+ 새 건강 칼럼 작성</button>
+        <div class="post-list" id="postList"></div>
+      </aside>
+
+      <main class="editor-pane">
+        <div class="status-toast" id="statusToast"></div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="fCategory">카테고리</label>
+            <select id="fCategory" class="input">
+              <option value="지방분해 · 리프팅">지방분해 · 리프팅</option>
+              <option value="통합 다이어트">통합 다이어트</option>
+              <option value="교통사고 · 통증">교통사고 · 통증</option>
+              <option value="위장병 · 맞춤한약">위장병 · 맞춤한약</option>
+              <option value="신경재활">신경재활</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fDate">발행일</label>
+            <input type="date" id="fDate" class="input num">
+          </div>
+          <div class="field">
+            <label for="fStatus">발행 상태</label>
+            <select id="fStatus" class="input">
+              <option value="published">발행됨 (홈·목록 노출)</option>
+              <option value="draft">임시저장 (비공개)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fTitle">칼럼 제목</label>
+          <input type="text" id="fTitle" class="input" placeholder="예: 아산 추나요법 건강보험 적용 횟수와 본인부담금 기준">
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="fSlug">영문 URL 슬러그</label>
+            <input type="text" id="fSlug" class="input" placeholder="예: asan-chuna-insurance-guide">
+          </div>
+          <div class="field">
+            <label for="fAuthor">작성자</label>
+            <input type="text" id="fAuthor" class="input" value="유형욱 대표원장">
+          </div>
+          <div class="field">
+            <label for="fReadTime">읽기 시간</label>
+            <input type="text" id="fReadTime" class="input" value="약 4분" placeholder="예: 약 4분">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="fTags">핵심 태그 (쉼표로 구분)</label>
+            <input type="text" id="fTags" class="input" placeholder="예: 맥스웨이브, 이중턱 관리, 하이푸 비교">
+          </div>
+          <div class="field" style="display:flex; align-items:flex-end; padding-bottom:10px;">
+            <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:0;">
+              <input type="checkbox" id="fFeatured" style="width:16px; height:16px; accent-color:var(--umber);">
+              <span>칼럼 허브 상단 대표 추천 칼럼으로 고정</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fThumb">대표 이미지 (원내 보정 컷 선택 또는 경로 직접 입력)</label>
+          <input type="text" id="fThumb" class="input" placeholder="assets/editorial-sculpture.jpg">
+          <div class="thumb-picker" id="thumbPicker">
+            <button type="button" class="thumb-opt" data-src="assets/editorial-sculpture.jpg"><img src="assets/editorial-sculpture.jpg" alt="오브제"></button>
+            <button type="button" class="thumb-opt" data-src="assets/editorial-frosted-glass.jpg"><img src="assets/editorial-frosted-glass.jpg" alt="글라스"></button>
+            <button type="button" class="thumb-opt" data-src="assets/clinic-chuna-eswt.jpg"><img src="assets/clinic-chuna-eswt.jpg" alt="추나실"></button>
+            <button type="button" class="thumb-opt" data-src="assets/clinic-doctor-office.jpg"><img src="assets/clinic-doctor-office.jpg" alt="진료실"></button>
+            <button type="button" class="thumb-opt" data-src="assets/device-ultrasound.jpg"><img src="assets/device-ultrasound.jpg" alt="초음파"></button>
+            <button type="button" class="thumb-opt" data-src="assets/device-eswt.jpg"><img src="assets/device-eswt.jpg" alt="충격파"></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fSummary">핵심 직답 요약 (AEO·AI 검색 인용용, 2-3문장)</label>
+          <textarea id="fSummary" class="input" rows="3" placeholder="독자 질문에 대한 핵심 결론을 2-3문장으로 먼저 요약해 주세요."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="fBody">칼럼 본문 (소제목: ## / 진료실 메모: &gt; / 목록: - / 굵게: **단어**)</label>
+          <div class="editor-tools">
+            <button type="button" class="tool-chip" id="insertH2Btn">+ 질문형 소제목(##)</button>
+            <button type="button" class="tool-chip" id="insertQuoteBtn">+ 진료실 메모(&gt;)</button>
+            <button type="button" class="tool-chip" id="insertBulletBtn">+ 핵심 목록(-)</button>
+            <button type="button" class="tool-chip" id="insertTemplateBtn">AEO 심층 칼럼 템플릿</button>
+          </div>
+          <textarea id="fBody" class="input" rows="13" placeholder="## 첫 번째 질문형 소제목&#10;&#10;본문 내용을 작성해 주세요."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="fChecklist">내원 전 자가 체크포인트 (한 줄에 한 항목씩 입력)</label>
+          <textarea id="fChecklist" class="input" rows="3" placeholder="체중은 줄었는데 이중턱·복부 탄력이 유독 남아 있다&#10;시술 직후 일상 복귀가 필요하다"></textarea>
+        </div>
+
+        <div class="field">
+          <label>자주 묻는 질문 (FAQ · AI 검색 구조화)</label>
+          <div class="faq-builder" id="faqBuilder"></div>
+          <button type="button" class="btn btn-outline" id="addFaqBtn">+ FAQ 질문 추가</button>
+        </div>
+
+        <div class="editor-footer">
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="savePublishBtn">저장 및 즉시 발행</button>
+            <a id="previewLink" href="column.html" target="_blank" rel="noopener" class="btn btn-outline">상세 페이지 미리보기</a>
+          </div>
+          <button type="button" class="btn btn-danger" id="deletePostBtn">이 칼럼 삭제</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="data/columns-data.js"></script>
+  <script>
+    (function () {
+      function verifyPass(pw) {
+        let h = 2166136261;
+        const s = 'yb-asan:' + String(pw || '');
+        for (let i = 0; i < s.length; i += 1) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0) === 2621186668;
+      }
+      let adminPassword = '';
+      let columns = [];
+      let currentId = null;
+
+      const loginView = document.getElementById('loginView');
+      const appView = document.getElementById('appView');
+      const loginErr = document.getElementById('loginErr');
+      const postList = document.getElementById('postList');
+      const toast = document.getElementById('statusToast');
+      const faqBuilder = document.getElementById('faqBuilder');
+      const previewLink = document.getElementById('previewLink');
+
+      const fCategory = document.getElementById('fCategory');
+      const fDate = document.getElementById('fDate');
+      const fStatus = document.getElementById('fStatus');
+      const fTitle = document.getElementById('fTitle');
+      const fSlug = document.getElementById('fSlug');
+      const fAuthor = document.getElementById('fAuthor');
+      const fReadTime = document.getElementById('fReadTime');
+      const fTags = document.getElementById('fTags');
+      const fFeatured = document.getElementById('fFeatured');
+      const fThumb = document.getElementById('fThumb');
+      const fSummary = document.getElementById('fSummary');
+      const fBody = document.getElementById('fBody');
+      const fChecklist = document.getElementById('fChecklist');
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.style.display = 'block';
+        setTimeout(function () { toast.style.display = 'none'; }, 3600);
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function slugify(title) {
+        const cleaned = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        return cleaned || ('column-' + Date.now().toString(36));
+      }
+
+      function renderFaqRows(faqs) {
+        faqBuilder.innerHTML = '';
+        (faqs || []).forEach(function (f, i) {
+          const row = document.createElement('div');
+          row.className = 'faq-row';
+          row.innerHTML =
+            '<div class="faq-row-head"><span>FAQ ' + (i + 1) + '</span><button type="button" class="remove-faq" style="color:var(--danger);">삭제</button></div>' +
+            '<input type="text" class="input faq-q" placeholder="질문" value="' + esc(f.q) + '">' +
+            '<textarea class="input faq-a" rows="2" placeholder="답변">' + esc(f.a) + '</textarea>';
+          row.querySelector('.remove-faq').addEventListener('click', function () { row.remove(); });
+          faqBuilder.appendChild(row);
+        });
+      }
+
+      function syncThumbPicker() {
+        document.querySelectorAll('.thumb-opt').forEach(function (btn) {
+          btn.classList.toggle('selected', btn.dataset.src === fThumb.value.trim());
+        });
+      }
+
+      function renderList() {
+        postList.innerHTML = columns.map(function (c) {
+          const active = c.id === currentId ? ' active' : '';
+          const statusTxt = c.status === 'draft' ? '임시저장' : '발행됨';
+          return '<button type="button" class="post-item' + active + '" data-id="' + esc(c.id) + '">' +
+            '<div class="post-item-title">' + esc(c.title || '(제목 없음)') + '</div>' +
+            '<div class="post-item-meta num"><span>' + esc(c.category) + ' · ' + statusTxt + '</span><span>' + esc(c.date) + '</span></div>' +
+            '</button>';
+        }).join('');
+        postList.querySelectorAll('.post-item').forEach(function (btn) {
+          btn.addEventListener('click', function () { selectPost(btn.dataset.id); });
+        });
+      }
+
+      function selectPost(id) {
+        currentId = id;
+        const c = columns.find(function (x) { return x.id === id; });
+        if (!c) return;
+        fCategory.value = c.category || '지방분해 · 리프팅';
+        fDate.value = c.date || new Date().toISOString().slice(0, 10);
+        fStatus.value = c.status || 'published';
+        fTitle.value = c.title || '';
+        fSlug.value = c.slug || '';
+        fAuthor.value = c.author || '유형욱 대표원장';
+        fReadTime.value = c.readTime || '약 4분';
+        fTags.value = Array.isArray(c.tags) ? c.tags.join(', ') : '';
+        fFeatured.checked = Boolean(c.featured);
+        fThumb.value = c.thumbnail || 'assets/editorial-sculpture.jpg';
+        fSummary.value = c.summary || '';
+        fBody.value = c.body || '';
+        fChecklist.value = Array.isArray(c.checklist) ? c.checklist.join('\n') : '';
+        renderFaqRows(c.faqs || []);
+        syncThumbPicker();
+        previewLink.href = 'column.html?slug=' + encodeURIComponent(c.slug || '');
+        renderList();
+      }
+
+      function collectForm() {
+        const faqs = [];
+        faqBuilder.querySelectorAll('.faq-row').forEach(function (row) {
+          const q = row.querySelector('.faq-q').value.trim();
+          const a = row.querySelector('.faq-a').value.trim();
+          if (q && a) faqs.push({ q: q, a: a });
+        });
+        const existing = columns.find(function (x) { return x.id === currentId; }) || {};
+        const title = fTitle.value.trim() || '새 건강 칼럼';
+        const slug = fSlug.value.trim() || slugify(title);
+        const tags = fTags.value.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+        const checklist = fChecklist.value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+        return {
+          id: currentId || ('col-' + Date.now()),
+          slug: slug,
+          category: fCategory.value,
+          featured: Boolean(fFeatured.checked),
+          readTime: fReadTime.value.trim() || '약 4분',
+          tags: tags,
+          title: title,
+          date: fDate.value || new Date().toISOString().slice(0, 10),
+          author: fAuthor.value.trim() || '유형욱 대표원장',
+          status: fStatus.value,
+          thumbnail: fThumb.value.trim() || 'assets/editorial-sculpture.jpg',
+          summary: fSummary.value.trim(),
+          checklist: checklist,
+          body: fBody.value.trim(),
+          table: existing.table || null,
+          faqs: faqs
+        };
+      }
+
+      document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const pw = document.getElementById('adminPass').value.trim();
+        if (!verifyPass(pw)) {
+          loginErr.style.display = 'block';
+          return;
+        }
+        adminPassword = pw;
+        loginErr.style.display = 'none';
+        loginView.hidden = true;
+        appView.hidden = false;
+
+        window.YoubonColumns.load().then(function (res) {
+          columns = res.items;
+          document.getElementById('storageMode').textContent = res.mode === 'server'
+            ? '실서버 API 연결됨 (JSON · RSS · Sitemap 자동 갱신)'
+            : '로컬 미리보기 모드 (저장 시 홈·목록에 즉시 반영)';
+          if (columns.length > 0) selectPost(columns[0].id);
+        });
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', function () {
+        adminPassword = '';
+        appView.hidden = true;
+        loginView.hidden = false;
+        document.getElementById('adminPass').value = '';
+      });
+
+      document.getElementById('newPostBtn').addEventListener('click', function () {
+        const id = 'col-' + Date.now();
+        const today = new Date().toISOString().slice(0, 10);
+        const blank = {
+          id: id,
+          slug: 'column-' + today.replace(/-/g, '') + '-' + Math.floor(Math.random() * 90 + 10),
+          category: '교통사고 · 통증',
+          title: '',
+          date: today,
+          author: '유형욱 대표원장',
+          status: 'published',
+          thumbnail: 'assets/clinic-chuna-eswt.jpg',
+          summary: '',
+          body: '',
+          table: null,
+          faqs: [{ q: '', a: '' }]
+        };
+        columns.unshift(blank);
+        selectPost(id);
+        fTitle.focus();
+      });
+
+      document.getElementById('thumbPicker').querySelectorAll('.thumb-opt').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          fThumb.value = btn.dataset.src;
+          syncThumbPicker();
+        });
+      });
+      fThumb.addEventListener('input', syncThumbPicker);
+
+      document.getElementById('insertH2Btn').addEventListener('click', function () {
+        fBody.value = (fBody.value ? fBody.value + '\n\n' : '') + '## 환자들이 가장 자주 묻는 핵심 질문은 무엇인가요?\n\n';
+        fBody.focus();
+      });
+
+      document.getElementById('insertQuoteBtn').addEventListener('click', function () {
+        fBody.value = (fBody.value ? fBody.value + '\n\n' : '') + '> 진료실 메모: 원장님이 실제 진료 현장에서 꼭 짚어주는 핵심 기준을 적어 주세요.\n\n';
+        fBody.focus();
+      });
+
+      document.getElementById('insertBulletBtn').addEventListener('click', function () {
+        fBody.value = (fBody.value ? fBody.value + '\n\n' : '') + '- **핵심 기준 1**: 구체적인 설명\n- **핵심 기준 2**: 구체적인 설명\n\n';
+        fBody.focus();
+      });
+
+      document.getElementById('insertTemplateBtn').addEventListener('click', function () {
+        if (!fBody.value.trim() || confirm('현재 본문에 AEO 심층 칼럼 구조를 채우시겠습니까?')) {
+          fBody.value =
+            '"진료실에서 환자들이 실제로 가장 많이 하시는 질문 문장"\n\n' +
+            '도입 공감 문단을 2-3문장으로 작성합니다.\n\n' +
+            '## 증상이 반복되는 가장 흔한 원인은 무엇인가요?\n\n' +
+            '- **첫 번째 원인**: 초음파 정밀진단으로 확인하는 구조적 문제\n' +
+            '- **두 번째 원인**: 체질과 자율신경 불균형 요인\n\n' +
+            '> 진료실 메모: 과잉진료 없이 꼭 필요한 검사·치료만 고르는 유본한의원의 기준을 한 문단으로 정리합니다.\n\n' +
+            '## 유본한의원 아산본점은 어떤 순서로 치료하나요?\n\n' +
+            '대표원장 1:1 진단 후 비수술 치료(추나요법·체외충격파·소노약침·맞춤한약)를 단계별로 설계합니다.\n\n' +
+            '## 내원 전 알아두면 좋은 기준과 주의사항\n\n' +
+            '평일 오후 8시까지 야간진료(접수마감 19시 30분)를 운영하며, 개인 체질에 따라 치료 기간과 반응은 달라질 수 있습니다.';
+        }
+      });
+
+      document.getElementById('addFaqBtn').addEventListener('click', function () {
+        const existing = [];
+        faqBuilder.querySelectorAll('.faq-row').forEach(function (row) {
+          existing.push({ q: row.querySelector('.faq-q').value, a: row.querySelector('.faq-a').value });
+        });
+        existing.push({ q: '', a: '' });
+        renderFaqRows(existing);
+      });
+
+      document.getElementById('savePublishBtn').addEventListener('click', function () {
+        const updated = collectForm();
+        const idx = columns.findIndex(function (x) { return x.id === updated.id; });
+        if (idx >= 0) columns[idx] = updated;
+        else columns.unshift(updated);
+        currentId = updated.id;
+        fSlug.value = updated.slug;
+        previewLink.href = 'column.html?slug=' + encodeURIComponent(updated.slug);
+        renderList();
+
+        window.YoubonColumns.save(columns, adminPassword).then(function (res) {
+          showToast(res.message);
+        });
+      });
+
+      document.getElementById('deletePostBtn').addEventListener('click', function () {
+        if (!currentId) return;
+        if (!confirm('이 칼럼을 삭제하시겠습니까?')) return;
+        columns = columns.filter(function (x) { return x.id !== currentId; });
+        window.YoubonColumns.save(columns, adminPassword).then(function () {
+          showToast('칼럼이 삭제되었습니다.');
+          if (columns.length > 0) selectPost(columns[0].id);
+          else { currentId = null; renderList(); }
+        });
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', function () {
+        const blob = new Blob([JSON.stringify(columns, null, 2)], { type: 'application/json;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'columns.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+    })();
+  </script>
+</body>
+</html>
