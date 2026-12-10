@@ -753,16 +753,50 @@
     .promise-label {
       font-family: var(--font-serif);
       font-size: var(--text-body);
-      color: rgba(255, 255, 255, 0.84);
-      margin-bottom: 26px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 28px;
+      letter-spacing: 0.02em;
     }
-    .promise-panel h2 {
+    .promise-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 34px;
+    }
+    .promise-items li {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
       font-family: var(--font-serif);
-      font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+      font-size: clamp(1.22rem, 1.8vw, 1.65rem);
       font-weight: 400;
-      line-height: 1.68;
+      line-height: 1.5;
       color: #FFFFFF;
-      max-width: 24ch;
+      word-break: keep-all;
+    }
+    .promise-items li:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .promise-num {
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.62);
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+    .promise-closing {
+      font-family: var(--font-serif);
+      font-size: clamp(1.12rem, 1.45vw, 1.38rem);
+      font-weight: 400;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.9);
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.34);
       word-break: keep-all;
     }
 
@@ -1281,11 +1315,17 @@
       .doctor-careers { grid-template-columns: 1fr; }
       .promise-split { min-height: auto; }
       .promise-panel { padding: 48px 22px; }
-      .promise-label { margin-bottom: 18px; }
-      .promise-panel h2 {
-        font-size: 1.2rem;
-        line-height: 1.85;
-        max-width: none;
+      .promise-label { margin-bottom: 22px; }
+      .promise-items { gap: 16px; margin-bottom: 26px; }
+      .promise-items li {
+        font-size: 1.06rem;
+        line-height: 1.5;
+        gap: 10px;
+        padding-bottom: 14px;
+      }
+      .promise-closing {
+        font-size: 1.02rem;
+        padding-top: 18px;
       }
 
       /* Clean stacked mobile ledger for compare-table & fee-table (zero 1-char vertical wrap) */
@@ -1674,7 +1714,12 @@
       </div>
       <div class="promise-panel">
         <div class="promise-label">'유본의 약속 3가지'</div>
-        <h2>과잉치료 없는 정직한 진료 계획,<br>끝까지 살피는 대표원장 1:1 진료,<br>투명한 비급여 기준가로 안심하는<br>아산의 평생 주치의가 되겠습니다.</h2>
+        <ol class="promise-items">
+          <li><span class="promise-num num">01</span><span>과잉치료 없는 정직한 진료 계획</span></li>
+          <li><span class="promise-num num">02</span><span>끝까지 살피는 대표원장 1:1 진료</span></li>
+          <li><span class="promise-num num">03</span><span>안심하고 찾는 투명한 비급여 기준가</span></li>
+        </ol>
+        <h2 class="promise-closing">아산의 평생 주치의가 되겠습니다.</h2>
       </div>
     </section>
 
