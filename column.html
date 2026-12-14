@@ -476,9 +476,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V16H6.5A2.5 2.5 0 0 1 4 13.5v-8Z"/><path d="M8.5 8.5h7M8.5 11.8h4.5" stroke-linecap="round"/></svg>
         <span>톡톡 문의</span>
       </a>
-      <a href="http://pf.kakao.com/_jRwzn" target="_blank" rel="noopener" class="quick-btn" aria-label="카카오톡 상담">
+      <a href="http://pf.kakao.com/_jRwzn" target="_blank" rel="noopener" class="quick-btn" aria-label="재진 전용 카카오톡 상담">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 4C7.03 4 3 7.13 3 11c0 2.49 1.66 4.68 4.16 5.93L6.2 20l3.7-2.06c.68.1 1.38.16 2.1.16 4.97 0 9-3.13 9-7.1S16.97 4 12 4Z"/></svg>
-        <span>카톡 상담</span>
+        <span>재진 카톡</span>
       </a>
       <a href="https://map.naver.com/p/entry/place/1491943720" target="_blank" rel="noopener" class="quick-btn" aria-label="네이버 플레이스">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>
@@ -623,10 +623,10 @@
           return '<span class="tag-chip">#' + esc(t) + '</span>';
         }).join('');
 
-        const isKakaoPrimary = /다이어트|지방분해|리프팅/.test(col.category || '');
-        const primaryCta = isKakaoPrimary
-          ? '<a href="http://pf.kakao.com/_jRwzn" target="_blank" rel="noopener" class="cta-pill">다이어트·비급여 카톡 상담</a><a href="https://talk.naver.com/profile/wah15ju" target="_blank" rel="noopener" class="cta-pill is-outline">네이버 톡톡 문의</a>'
-          : '<a href="https://talk.naver.com/profile/wah15ju" target="_blank" rel="noopener" class="cta-pill">네이버 톡톡 빠른 상담</a><a href="tel:041-532-6075" class="cta-pill is-outline num">041-532-6075</a>';
+        const primaryCta =
+          '<a href="https://talk.naver.com/profile/wah15ju" target="_blank" rel="noopener" class="cta-pill">네이버 톡톡 전체 문의</a>' +
+          '<a href="http://pf.kakao.com/_jRwzn" target="_blank" rel="noopener" class="cta-pill is-outline">재진 카톡 상담</a>' +
+          '<a href="tel:041-532-6075" class="cta-pill is-outline num">041-532-6075</a>';
 
         root.innerHTML =
           '<nav class="breadcrumb" aria-label="현재 위치"><a href="index.html">홈</a><span>&rsaquo;</span><a href="columns.html">건강 칼럼</a><span>&rsaquo;</span><a href="columns.html?cat=' + encodeURIComponent(col.category) + '">' + esc(col.category) + '</a></nav>' +
